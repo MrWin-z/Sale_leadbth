@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#faf8f5;--cream2:#f2ede6;--white:#ffffff;--ink:#1a1612;--ink2:#4a4540;--ink3:#8a8480;--line:#e8e2da;--line2:#d4cdc4;
+  --red:#e63b2e;--red-bg:#fff1f0;--red-bd:#ffd5d2;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --green:#059669;--green-bg:#f0fdf4;--green-bd:#a7f3d0;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-bd:#bfdbfe;
+  --r:10px;--r-lg:16px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.05);
+  --sh-lg:0 4px 24px rgba(0,0,0,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans Thai',sans-serif;background:var(--cream);color:var(--ink);font-size:14px;min-height:100vh;-webkit-tap-highlight-color:transparent;}
+.screen{display:none;min-height:100vh;}
+.screen.on{display:flex;flex-direction:column;}
+
+/* LOGIN */
+#s-login{align-items:center;justify-content:center;padding:24px 20px;}
+.login-wrap{width:100%;max-width:380px;animation:fadeUp .4s ease both;}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .icon{width:60px;height:60px;background:var(--ink);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+.login-logo h1{font-size:22px;font-weight:800;letter-spacing:-.5px;}
+.login-logo p{font-size:13px;color:var(--ink3);margin-top:4px;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.role-card{background:var(--white);border:2px solid var(--line);border-radius:var(--r-lg);padding:18px 12px;cursor:pointer;text-align:center;transition:all .18s;}
+.role-card:hover{border-color:var(--ink2);box-shadow:var(--sh);}
+.role-card.sel{border-color:var(--ink);background:var(--ink);color:var(--white);box-shadow:var(--sh-lg);}
+.role-card .ri{font-size:26px;margin-bottom:6px;}
+.role-card .rn{font-size:12px;font-weight:700;letter-spacing:.3px;}
+.role-card .rs{font-size:10px;color:var(--ink3);margin-top:2px;}
+.role-card.sel .rs{color:rgba(255,255,255,.55);}
+.lfields{background:var(--white);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh);margin-bottom:14px;}
+.lfields.hidden{display:none;}
+.ll{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.ls,.li{width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;color:var(--ink);margin-bottom:10px;}
+.ls:focus,.li:focus{outline:none;border-color:var(--ink);}
+.li[type="password"]{letter-spacing:4px;font-size:18px;}
+.li[type="password"]::placeholder{letter-spacing:0;font-size:13px;color:var(--ink3);}
+.btn-login{width:100%;background:var(--ink);color:var(--white);border:none;border-radius:var(--r);padding:13px;font-size:15px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;transition:all .15s;}
+.btn-login:hover:not(:disabled){background:#2d2824;box-shadow:var(--sh-lg);}
+.btn-login:disabled{opacity:.4;cursor:not-allowed;}
+.lerr{background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r);padding:10px;font-size:13px;color:var(--red);margin-top:10px;text-align:center;display:none;}
+
+/* DASHBOARD */
+#s-dash{background:var(--cream);padding-bottom:68px;}
+.topbar{background:var(--white);border-bottom:1px solid var(--line);padding:0 16px;position:sticky;top:0;z-index:100;}
+.topbar-inner{max-width:640px;margin:0 auto;height:54px;display:flex;align-items:center;justify-content:space-between;}
+.tb-av{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;}
+.tb-nm{font-size:14px;font-weight:700;}
+.tb-rl{font-size:11px;color:var(--ink3);}
+.btn-out{background:none;border:1.5px solid var(--line);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--ink3);cursor:pointer;font-family:'Noto Sans Thai',sans-serif;transition:all .15s;}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--white);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(0,0,0,.06);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;background:none;border:none;color:var(--ink3);font-size:10px;font-weight:600;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;transition:color .15s;position:relative;}
+.nb .ni{font-size:20px;line-height:1;}
+.nb.on{color:var(--ink);}
+.nb.on::after{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--ink);border-radius:0 0 2px 2px;}
+.nbadge{position:absolute;top:7px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;}
+
+/* PAGE */
+.page{display:none;max-width:640px;margin:0 auto;padding:14px 13px;}
+.page.on{display:block;}
+
+/* COMPONENTS */
+.sec-ttl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:10px;box-shadow:var(--sh);}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.chip{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 8px;text-align:center;box-shadow:var(--sh);}
+.chip .sn{font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px;}
+.chip .sl{font-size:10px;color:var(--ink3);font-weight:600;margin-top:3px;}
+.chip.ur{border-color:var(--red-bd);background:var(--red-bg);}.chip.ur .sn{color:var(--red);}
+.chip.ld .sn{color:var(--blue);}
+.chip.wk .sn{color:var(--green);}
+
+/* Task item */
+.ti{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s;text-align:left;width:100%;display:block;box-shadow:var(--sh);position:relative;overflow:hidden;}
+.ti::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.ti.tnew::before{background:var(--blue);}
+.ti.ttoday::before{background:var(--amber);}
+.ti.tover::before{background:var(--red);}
+.ti.tok::before{background:var(--green);}
+.ti:hover{border-color:var(--line2);box-shadow:var(--sh-lg);transform:translateY(-1px);}
+.ti-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px;}
+.ti-nm{font-size:15px;font-weight:700;}
+.ti-pills{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex-shrink:0;}
+.ti-meta{font-size:11px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;}
+
+/* Pills */
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;letter-spacing:.2px;white-space:nowrap;}
+.pr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.pa{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.pb{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);}
+.pg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.pm{background:var(--cream2);color:var(--ink3);border:1px solid var(--line);}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.bb{background:var(--blue-bg);color:var(--blue);}
+.ba{background:var(--amber-bg);color:var(--amber);}
+.bm{background:var(--cream2);color:var(--ink3);}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--cream2);border-radius:var(--r);padding:4px;margin-bottom:14px;overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;white-space:nowrap;background:none;border:none;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--ink3);cursor:pointer;font-family:'Noto Sans Thai',sans-serif;transition:all .15s;}
+.tab.on{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+/* Filter chips */
+.frow{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.frow::-webkit-scrollbar{display:none;}
+.fc{white-space:nowrap;flex-shrink:0;background:var(--white);border:1.5px solid var(--line);border-radius:50px;padding:5px 13px;font-size:12px;font-weight:600;color:var(--ink3);cursor:pointer;transition:all .15s;}
+.fc.on,.fc:hover{border-color:var(--ink);background:var(--ink);color:var(--white);}
+
+/* Form */
+.field{margin-bottom:11px;}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.field input,.field select,.field textarea{width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:9px 11px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;color:var(--ink);transition:border-color .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);background:var(--white);}
+.field textarea{resize:vertical;min-height:68px;}
+.field input::placeholder{color:var(--ink3);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Buttons */
+.btn{width:100%;border:none;border-radius:var(--r);padding:11px 14px;font-size:14px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;transition:all .15s;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn+.btn{margin-top:8px;}
+.btp{background:var(--ink);color:var(--white);}
+.bts{background:var(--green);color:var(--white);}
+.btw{background:var(--amber);color:var(--white);}
+.btd{background:var(--red);color:var(--white);}
+.btg{background:transparent;border:1.5px solid var(--line2);color:var(--ink3);}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:8px;width:auto;}
+.btn:not(:disabled):hover{filter:brightness(.9);}
+
+/* Urgent header */
+.urg-hd{background:var(--red);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:14px;color:#fff;display:flex;align-items:center;justify-content:space-between;}
+.urg-hd h2{font-size:20px;font-weight:800;letter-spacing:-.5px;}
+.urg-hd p{font-size:12px;opacity:.8;margin-top:2px;}
+.urg-hd .uc{font-size:42px;font-weight:800;line-height:1;opacity:.22;}
+
+/* Follow-up overlay */
+.fuo{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.38);display:none;align-items:flex-end;animation:fadeIn .2s ease;}
+.fuo.on{display:flex;}
+.fus{width:100%;max-width:640px;margin:0 auto;background:var(--white);border-radius:20px 20px 0 0;max-height:90vh;overflow-y:auto;padding:18px 16px 40px;animation:slideUp .28s ease;}
+.fus::-webkit-scrollbar{width:3px;}
+.fus::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px;}
+.drag{width:34px;height:4px;background:var(--line2);border-radius:2px;margin:0 auto 16px;}
+.fu-nm{font-size:19px;font-weight:800;margin-bottom:4px;}
+.fu-mt{font-size:12px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+
+/* Info box */
+.ib{background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:var(--r);padding:11px;margin-bottom:11px;font-size:12px;line-height:1.75;}
+.ib .ibt{font-weight:700;color:var(--blue);font-size:10px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.ib.iamb{background:var(--amber-bg);border-color:var(--amber-bd);}.ib.iamb .ibt{color:var(--amber);}
+
+/* History */
+.hist-list{margin-bottom:12px;}
+.hi{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+.hi:last-child{border-bottom:none;}
+.hd{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex-shrink:0;margin-top:5px;}
+.ht{font-size:10px;color:var(--ink3);margin-bottom:2px;}
+.hn{font-size:13px;}
+
+/* Check row */
+.ckrow{display:flex;align-items:center;gap:9px;padding:9px 0;cursor:pointer;}
+.ckrow input{width:17px;height:17px;accent-color:var(--ink);cursor:pointer;}
+.ckrow label{font-size:13px;font-weight:700;cursor:pointer;}
+
+/* Urgency select */
+.urg-sel{background:var(--white);border:1.5px solid var(--red-bd);border-radius:var(--r);padding:8px 12px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;color:var(--red);font-weight:600;width:100%;margin-bottom:12px;}
+
+/* Valley box */
+.vbox{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r);padding:13px;margin-bottom:12px;}
+.vbox .vbt{font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+/* Report */
+.rc{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-bottom:10px;box-shadow:var(--sh);}
+.rr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.rr:last-child{border-bottom:none;}
+.rn{background:var(--blue-bg);color:var(--blue);font-weight:800;border-radius:6px;padding:2px 10px;font-size:12px;}
+
+/* Admin delete */
+.di{background:var(--white);border:1px solid var(--red-bd);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--sh);}
+.din{font-size:13px;font-weight:700;}
+.dis{font-size:11px;color:var(--ink3);margin-top:2px;}
+
+/* MKT item */
+.mi{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;margin-bottom:8px;box-shadow:var(--sh);}
+.der{display:flex;gap:8px;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);}
+.der input[type="date"]{flex:1;background:var(--cream);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink);}
+.der input:focus{outline:none;border-color:var(--ink);}
+
+/* States */
+.empty{text-align:center;padding:44px 20px;color:var(--ink3);}
+.empty .ei{font-size:38px;margin-bottom:10px;}
+.empty h3{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:4px;}
+.empty p{font-size:13px;}
+.loading{text-align:center;padding:32px;}
+.spin{width:26px;height:26px;border:2.5px solid var(--line2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px;}
+.ebox{background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r);padding:11px;font-size:13px;color:var(--red);}
+
+/* Toast */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(6px);background:var(--ink);color:#fff;border-radius:50px;padding:9px 22px;font-size:13px;font-weight:600;z-index:9999;box-shadow:var(--sh-lg);white-space:nowrap;animation:toastIn .25s ease forwards;}
+.toast.ok{background:var(--green);}
+.toast.err{background:var(--red);}
+
+.hidden{display:none!important;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes toastIn{to{transform:translateX(-50%) translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN: LOGIN ══ -->
+<div id="s-login" class="screen on">
+<div class="login-wrap">
+  <div class="login-logo">
+    <div class="icon">🏠</div>
+    <h1>Sales Dashboard</h1>
+    <p>เลือกบทบาทของคุณเพื่อเข้าสู่ระบบ</p>
+  </div>
+  <div class="role-grid">
+    <div class="role-card" onclick="selRole('marketing')" id="rc-marketing"><div class="ri">📋</div><div class="rn">การตลาด</div><div class="rs">Marketing</div></div>
+    <div class="role-card" onclick="selRole('sales')"     id="rc-sales">    <div class="ri">💼</div><div class="rn">ฝ่ายขาย</div> <div class="rs">Sales</div></div>
+    <div class="role-card" onclick="selRole('admin')"     id="rc-admin">    <div class="ri">⚙️</div><div class="rn">ผู้บริหาร</div><div class="rs">Admin</div></div>
+  </div>
+  <div class="lfields hidden" id="lfields">
+    <div class="ll" id="l-who-lbl">เลือกชื่อ</div>
+    <select class="ls" id="l-who"><option value="">-- เลือก --</option></select>
+    <div class="ll">รหัสผ่าน</div>
+    <input class="li" type="password" id="l-pass" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter')doLogin()">
+  </div>
+  <button class="btn-login" id="btn-login" onclick="doLogin()" disabled>เข้าสู่ระบบ</button>
+  <div class="lerr" id="lerr">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+</div>
+</div>
+
+<!-- ══ SCREEN: DASHBOARD ══ -->
+<div id="s-dash" class="screen">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="tb-av" id="tb-av">?</div>
+      <div><div class="tb-nm" id="tb-nm">—</div><div class="tb-rl" id="tb-rl">—</div></div>
+    </div>
+    <button class="btn-out" onclick="logout()">ออกจากระบบ</button>
+  </div>
+</div>
+
+<!-- SALES PAGE -->
+<div id="pg-sales" class="page">
+  <div id="urg-hd" class="urg-hd hidden">
+    <div><h2>ต้องติดตามวันนี้</h2><p>กดที่รายการเพื่อบันทึก Follow-up</p></div>
+    <div class="uc" id="uc">0</div>
+  </div>
+  <div class="stat-row">
+    <div class="chip ur"><div class="sn" id="sn-ur">—</div><div class="sl">ตามวันนี้</div></div>
+    <div class="chip ld"><div class="sn" id="sn-ld">—</div><div class="sl">Lead</div></div>
+    <div class="chip wk"><div class="sn" id="sn-wk">—</div><div class="sl">Walk-in</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on"  id="st-today"  onclick="stab('today')">📌 ต้องตาม</button>
+    <button class="tab"     id="st-lead"   onclick="stab('lead')">👤 Lead</button>
+    <button class="tab"     id="st-wilist" onclick="stab('wilist')">🚶 Walk-in</button>
+    <button class="tab"     id="st-newwi"  onclick="stab('newwi')" style="color:var(--green)">＋ ลง Walk-in</button>
+  </div>
+
+  <div id="sc-today">
+    <div id="urg-wrap" class="hidden" style="margin-bottom:10px">
+      <select class="urg-sel" id="urg-sel" onchange="applyUrgency()"></select>
+    </div>
+    <div id="list-today"></div>
+  </div>
+
+  <div id="sc-list" class="hidden">
+    <div class="frow" id="wk-chips"></div>
+    <div id="list-filtered"></div>
+  </div>
+
+  <div id="sc-newwi" class="hidden">
+    <div class="card">
+      <div class="sec-ttl">🏠 บันทึก Walk-in ใหม่</div>
+      <input type="hidden" id="wi-oid">
+      <div class="g2">
+        <div class="field"><label>เวลา</label><select id="wi-tm"></select></div>
+        <div class="field"><label>ชื่อลูกค้า *</label><input id="wi-nm" type="text"></div>
+      </div>
+      <div class="field"><label>โครงการ *</label>
+        <select id="wi-pj" onchange="wiHouse()">
+          <option value="">-เลือก-</option>
+          <option>1.เวียสเต้ พระราม 2</option>
+          <option>2.เวอร์โซ่ แสมดำ-บางขุนเทียน</option>
+          <option>3.เวอร์โซ่ วัลเลย์ พระราม 2</option>
+        </select>
+      </div>
+      <div class="g2">
+        <div class="field"><label>อายุ</label><input id="wi-age" type="number"></div>
+        <div class="field"><label>เบอร์ *</label><input id="wi-ph" type="tel" placeholder="0XX-XXX-XXXX" oninput="fmtP(this)"></div>
+      </div>
+      <div class="field"><label>ที่มา</label>
+        <select id="wi-src"><option value="">-เลือก-</option><option>Facebook MSG</option><option>Facebook LG</option><option>Tiktok</option><option>Tiktok Lead</option><option>Line OA</option><option>Website</option><option>Billboard</option><option>ป้ายบอกทาง</option><option>ผ่านหน้าโครงการ</option><option>ลูกบ้านแนะนำ</option><option>เพื่อน/ญาติ แนะนำ</option><option>พนักงานแนะนำ</option><option>Event</option><option>Agent</option></select>
+      </div>
+      <div class="g2">
+        <div class="field"><label>จำนวนเข้าชม</label><select id="wi-vc"><option value="">-เลือก-</option><option>มาคนเดียว</option><option>มาคู่แฟน</option><option>มากับเพื่อน</option><option>มากับพ่อแม่ ครอบครัว</option><option>มากับลูก</option><option>มากับญาติ</option><option>มากับพี่น้อง</option><option>ไม่ทราบ</option></select></div>
+        <div class="field"><label>จำนวนอยู่อาศัย</label><select id="wi-rc"><option value="">-เลือก-</option><option>1 - 2 ท่าน</option><option>3 - 4 ท่าน</option><option>มากกว่า 4 ท่าน</option><option>ไม่ทราบ</option></select></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>รถ</label><select id="wi-car"><option value="">-เลือก-</option><option>Toyota</option><option>Honda</option><option>Isuzu</option><option>Mitsubishi</option><option>Nissan</option><option>Mazda</option><option>Ford</option><option>MG</option><option>Suzuki</option><option>BYD</option><option>Tesla</option><option>GWM</option><option>BMW</option><option>Mercedes-Benz</option><option>อื่นๆ</option></select></div>
+        <div class="field"><label>เขตบ้าน</label>
+          <select id="wi-hd" onchange="os('wi-hd','wi-hd-o')"><option value="">-เลือก-</option><option>บางขุนเทียน</option><option>บางแค</option><option>สมุทรสาคร</option><option>ราษฎร์บูรณะ</option><option>บางบอน</option><option>หนองแขม</option><option>พันท้ายนรสิงห์</option><option>โคกขาม</option><option>แสมดำ</option><option>ท่าจีน</option><option>มหาชัย</option><option>อื่นๆ</option></select>
+          <input id="wi-hd-o" type="text" class="hidden" placeholder="ระบุเขตบ้าน..." style="margin-top:6px;width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13px;font-family:inherit;color:var(--ink)">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>เขตทำงาน</label>
+          <select id="wi-wd" onchange="os('wi-wd','wi-wd-o')"><option value="">-เลือก-</option><option>บางขุนเทียน</option><option>บางแค</option><option>สมุทรสาคร</option><option>ราษฎร์บูรณะ</option><option>บางบอน</option><option>หนองแขม</option><option>พันท้ายนรสิงห์</option><option>โคกขาม</option><option>แสมดำ</option><option>ท่าจีน</option><option>มหาชัย</option><option>อื่นๆ</option></select>
+          <input id="wi-wd-o" type="text" class="hidden" placeholder="ระบุเขตทำงาน..." style="margin-top:6px;width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13px;font-family:inherit;color:var(--ink)">
+        </div>
+        <div class="field"><label>เส้นทาง</label><select id="wi-rd"><option value="">-เลือก-</option></select></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>อาชีพ</label><select id="wi-oc"><option value="">-เลือก-</option><option>ธุรกิจส่วนตัว</option><option>พนักงานเอกชน</option><option>พนักงานรัฐ/รัฐวิสาหกิจ</option><option>ฟรีแลนซ์</option><option>พนักงานโรงงาน</option><option>ไม่ทราบ</option></select></div>
+        <div class="field"><label>ประเภทอาชีพ</label>
+          <select id="wi-ot" onchange="os('wi-ot','wi-ot-o')"><option value="">-เลือก-</option><option>ผู้บริหาร/เจ้าของกิจการ</option><option>พนักงานออฟฟิศทั่วไป</option><option>แพทย์/พยาบาล/เภสัชกร</option><option>วิศวกร/สถาปนิก</option><option>ครู/อาจารย์</option><option>ตำรวจ/ทหาร/ข้าราชการ</option><option>ค้าขาย/รับเหมา</option><option>ฟรีแลนซ์/IT/โปรแกรมเมอร์</option><option>พนักงานโรงงาน/ฝ่ายผลิต</option><option>นักศึกษา</option><option>อื่นๆ</option></select>
+          <input id="wi-ot-o" type="text" class="hidden" placeholder="ระบุ..." style="margin-top:6px;width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13px;font-family:inherit;color:var(--ink)">
+        </div>
+      </div>
+      <div class="field"><label>ชื่อบริษัท</label><input id="wi-co" type="text"></div>
+      <div class="g2">
+        <div class="field"><label>รายได้ส่วนตัว</label><select id="wi-pi"><option value="">-เลือก-</option><option>10k-20k</option><option>20k-30k</option><option>30k-40k</option><option>40k-50k</option><option>50K-60K</option><option>60K-80K</option><option>80K-100K</option><option>100K-200K</option><option>200K-300K</option><option>มากกว่า 300K</option><option>ไม่ทราบ</option></select></div>
+        <div class="field"><label>รายได้ครอบครัว</label><select id="wi-fi"><option value="">-เลือก-</option><option>10k-20k</option><option>20k-30k</option><option>30k-40k</option><option>40k-50k</option><option>50K-60K</option><option>60K-80K</option><option>80K-100K</option><option>100K-200K</option><option>200K-300K</option><option>มากกว่า 300K</option><option>ไม่ทราบ</option></select></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>งบประมาณ</label><select id="wi-bg"><option value="">-เลือก-</option><option>1-2 ล้านบาท</option><option>2-3 ล้านบาท</option><option>3-4 ล้านบาท</option><option>4-5 ล้านบาท</option><option>5-6 ล้านบาท</option><option>6-7 ล้านบาท</option><option>7-8 ล้านบาท</option><option>8-9 ล้านบาท</option><option>9-10 ล้านบาท</option><option>มากกว่า 10 ล้านบาท</option></select></div>
+        <div class="field"><label>แบบบ้าน</label><select id="wi-hs"><option value="">-เลือก-</option></select></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>เกรด *</label><select id="wi-gr"><option value="">-เลือก-</option><option>A(จอง)</option><option>B(ติดตาม)</option><option>C(ติดตามแบบมีเงื่อนไข)</option><option>F(ไม่สนใจ)</option></select></div>
+        <div class="field"><label>สาเหตุไม่จอง</label><select id="wi-nb"><option value="">-เลือก-</option><option>จอง</option><option>เทียบโครงการอื่น</option><option>รอปรึกษา</option><option>ฟังก์ชัน</option><option>ราคา/โปร</option><option>ติดเรื่องทำเล/ทิศ</option><option>สินเชื่อ</option><option>สภาพแวดล้อม</option></select></div>
+      </div>
+      <div class="field"><label>เหตุผลซื้อที่อยู่ใหม่</label>
+        <select id="wi-br" onchange="os('wi-br','wi-br-o')"><option value="">-เลือก-</option><option>แต่งงาน/แยกที่อยู่อาศัย</option><option>เปลี่ยนสภาพแวดล้อมจากที่อยู่อาศัยเดิม</option><option>ทำเลเดินทางสะดวกขึ้น</option><option>ใกล้ที่ทำงาน</option><option>ใกล้บ้านญาติ/เพื่อน</option><option>ขนาดที่อยู่อาศัยใหญ่ขึ้น</option><option>ซื้อเก็บเป็นทรัพย์สิน</option><option>ไม่อยากเช่าอาศัย</option><option>อื่นๆ</option></select>
+        <input id="wi-br-o" type="text" class="hidden" placeholder="ระบุ..." style="margin-top:6px;width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13px;font-family:inherit;color:var(--ink)">
+      </div>
+      <div class="g2">
+        <div class="field"><label>ระยะเวลาตัดสินใจ</label><select id="wi-dt"><option value="">-เลือก-</option><option>น้อยกว่า 1 เดือน</option><option>1 - 3 เดือน</option><option>4 - 6 เดือน</option><option>7 - 12 เดือน</option><option>1 ปี ขึ้นไป</option><option>ไม่ทราบ</option></select></div>
+        <div class="field"><label>วันสะดวกติดต่อกลับ</label><input id="wi-cb" type="datetime-local"></div>
+      </div>
+      <div class="field"><label>รายละเอียดเพิ่มเติม</label><textarea id="wi-det" rows="2"></textarea></div>
+      <button class="btn bts" id="btn-wi" onclick="submitWI()">💾 บันทึก Walk-in</button>
+    </div>
+  </div>
+</div><!-- /pg-sales -->
+
+<!-- MARKETING PAGE -->
+<div id="pg-mkt" class="page">
+  <div class="tabs">
+    <button class="tab on" id="mt-add"  onclick="mtab('add')">➕ เพิ่ม Lead</button>
+    <button class="tab"    id="mt-list" onclick="mtab('list')">📊 ดูข้อมูล</button>
+  </div>
+  <div id="mc-add">
+    <div class="card">
+      <div class="sec-ttl">เพิ่ม Lead ใหม่</div>
+      <div class="field"><label>ชื่อลูกค้า *</label><input id="f-nm" type="text"></div>
+      <div class="g2">
+        <div class="field"><label>ที่มา *</label><select id="f-src"><option value="">-เลือก-</option><option>Facebook MSG</option><option>Facebook LG</option><option>Tiktok</option><option>Tiktok Lead</option><option>Line OA</option><option>Website</option></select></div>
+        <div class="field"><label>โครงการ *</label><select id="f-pj" onchange="tvly()"><option value="">-เลือก-</option></select></div>
+      </div>
+      <div id="vly-fields" class="vbox hidden">
+        <div class="vbt">🏡 ข้อมูลประเมิน (วัลเลย์)</div>
+        <div class="g2">
+          <div class="field" style="margin:0"><label>งบประมาณ</label><select id="f-bg"><option value="">-เลือก-</option><option>1-2 ล้านบาท</option><option>2-3 ล้านบาท</option><option>3-4 ล้านบาท</option><option>4-5 ล้านบาท</option><option>5-6 ล้านบาท</option><option>6-7 ล้านบาท</option><option>7-8 ล้านบาท</option><option>8-9 ล้านบาท</option><option>9-10 ล้านบาท</option><option>มากกว่า 10 ล้านบาท</option></select></div>
+          <div class="field" style="margin:0"><label>แบบบ้านที่สนใจ</label><select id="f-ht"><option value="">-เลือก-</option><option>Lily</option><option>Freesia</option><option>Camellia</option><option>Magnolia</option></select></div>
+        </div>
+      </div>
+      <div style="background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:var(--r);padding:9px 11px;font-size:12px;color:var(--blue);margin-bottom:11px">กรอกเบอร์, Line, หรือ Email อย่างน้อย 1 ช่อง</div>
+      <div class="field"><input id="f-ph" type="tel" placeholder="เบอร์โทรศัพท์" oninput="fmtP(this)"></div>
+      <div class="field"><input id="f-ln" type="text" placeholder="Line ID"></div>
+      <div class="field"><input id="f-em" type="email" placeholder="Email"></div>
+      <div class="field"><label>หมายเหตุ</label><textarea id="f-rm" rows="2"></textarea></div>
+      <div class="field"><label>เลือกเซลล์ *</label><select id="f-sl"><option value="">-เลือก-</option><option>เซลล์ นิตต้า</option><option>เซลล์ อาร์ม</option><option>เซลล์ แอ๊นท์</option><option>เซลล์ มุก</option></select></div>
+      <button class="btn btp" id="btn-lead" onclick="submitLead()">💾 บันทึก Lead</button>
+    </div>
+  </div>
+  <div id="mc-list" class="hidden">
+    <div class="g2" style="gap:8px;margin-bottom:12px">
+      <div><div class="sec-ttl" style="margin-bottom:4px">โครงการ</div><select class="ls" style="margin:0" id="flt-pj" onchange="applyMF()"><option value="all">ทุกโครงการ</option></select></div>
+      <div><div class="sec-ttl" style="margin-bottom:4px">สัปดาห์</div><select class="ls" style="margin:0" id="flt-wk" onchange="applyMF()"><option value="all">ทุกสัปดาห์</option></select></div>
+    </div>
+    <div id="mkt-list"></div>
+  </div>
+</div><!-- /pg-mkt -->
+
+<!-- ADMIN PAGE -->
+<div id="pg-admin" class="page">
+  <div class="tabs">
+    <button class="tab on" id="at-del" onclick="atab('del')">🗑️ รออนุมัติลบ <span id="badge-del" class="badge ba" style="margin-left:4px">0</span></button>
+    <button class="tab"    id="at-rep" onclick="atab('rep')">📊 Report</button>
+  </div>
+  <div id="ac-del"></div>
+  <div id="ac-rep" class="hidden">
+    <div style="background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:var(--r);padding:9px 13px;font-size:13px;font-weight:600;margin-bottom:12px" id="rep-dt"></div>
+    <div class="g2" style="gap:10px">
+      <div class="rc" id="rep-pj"><div class="sec-ttl" style="color:var(--blue)">📊 รายโครงการ</div></div>
+      <div class="rc" id="rep-sl"><div class="sec-ttl" style="color:var(--green)">📈 รายเซลล์</div></div>
+    </div>
+  </div>
+</div><!-- /pg-admin -->
+
+<!-- BOTTOM NAV (sales only) -->
+<nav class="bnav" id="bnav" style="display:none">
+  <button class="nb on" id="bn-today"  onclick="stab('today')"> <span class="ni">📌</span>ต้องตาม <span class="nbadge hidden" id="nbadge">0</span></button>
+  <button class="nb"    id="bn-lead"   onclick="stab('lead')">  <span class="ni">👤</span>Lead</button>
+  <button class="nb"    id="bn-wilist" onclick="stab('wilist')"><span class="ni">🚶</span>Walk-in</button>
+  <button class="nb"    id="bn-newwi"  onclick="stab('newwi')" style="color:var(--green)"><span class="ni">＋</span>Walk-in ใหม่</button>
+</nav>
+</div><!-- /s-dash -->
+
+<!-- FOLLOW-UP OVERLAY -->
+<div id="fuo" class="fuo" onclick="closeFuO(event)">
+<div class="fus" id="fus">
+  <div class="drag"></div>
+  <div class="fu-nm" id="fu-nm">—</div>
+  <div class="fu-mt" id="fu-mt"></div>
+  <div id="fu-det"></div>
+  <div id="fu-hist"></div>
+  <div class="field"><label>📝 Note Follow-up ครั้งนี้ *</label><textarea id="fu-note" rows="3" placeholder="อัปเดตสถานะ, ผลการโทร, นัดหมาย..."></textarea></div>
+  <div id="appt-row" class="ckrow hidden">
+    <input type="checkbox" id="chk-appt" onchange="togAppt()">
+    <label for="chk-appt">📅 ลูกค้านัดหมายเข้าชมโครงการ</label>
+  </div>
+  <div id="appt-box" class="field hidden" style="margin-top:4px">
+    <label>วันที่-เวลานัดหมาย</label>
+    <input type="datetime-local" id="fu-appt">
+  </div>
+  <button class="btn btp" id="btn-fu" onclick="submitFU()">✅ บันทึก Follow-up</button>
+  <button class="btn btw hidden" id="btn-2wi" onclick="move2WI()">🚶‍♂️ ย้ายเป็น Walk-in</button>
+  <button class="btn" style="background:var(--cream2);color:var(--ink3);border:1.5px solid var(--line2)" onclick="reqDel()">🗑️ ขออนุมัติลบ</button>
+  <button class="btn btg" onclick="closeFu()">ยกเลิก</button>
+</div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────
+const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+// ── AUTH DATA ─────────────────────────────────────────────────
+const MKT  = {"พัช":"4144","เบนซ์":"9881"};
+const SALE = {"เซลล์ นิตต้า":"4713","เซลล์ อาร์ม":"5662","เซลล์ แอ๊นท์":"8829","เซลล์ มุก":"4773"};
+const ADMPASS = "Winer@5905576";
+
+// ── SESSION ───────────────────────────────────────────────────
+let SES = null;
+function saveSes(r,n){ SES={role:r,name:n}; try{localStorage.setItem("sds",JSON.stringify(SES));}catch(e){} }
+function loadSes(){ try{SES=JSON.parse(localStorage.getItem("sds"));}catch(e){SES=null;} }
+function clearSes(){ SES=null; try{localStorage.removeItem("sds");}catch(e){} }
+
+// ── API ───────────────────────────────────────────────────────
+async function api(action,payload={}){
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action,payload})});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function toast(msg,type=""){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  let t=document.createElement("div"); t.className="toast "+type; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+let _role=null;
+function selRole(r){
+  _role=r;
+  document.querySelectorAll(".role-card").forEach(c=>c.classList.remove("sel"));
+  document.getElementById("rc-"+r).classList.add("sel");
+  let who=document.getElementById("l-who"); who.innerHTML='<option value="">-- เลือก --</option>';
+  let lbl=document.getElementById("l-who-lbl");
+  if(r==="admin"){
+    lbl.textContent="บทบาท";
+    who.innerHTML='<option value="admin">ผู้บริหาร</option>'; who.value="admin";
+  } else if(r==="marketing"){
+    lbl.textContent="เลือกชื่อ (การตลาด)";
+    Object.keys(MKT).forEach(n=>who.add(new Option(n,n)));
+  } else {
+    lbl.textContent="เลือกชื่อ (ฝ่ายขาย)";
+    Object.keys(SALE).forEach(n=>who.add(new Option(n,n)));
+  }
+  document.getElementById("l-pass").value="";
+  document.getElementById("lerr").style.display="none";
+  document.getElementById("lfields").classList.remove("hidden");
+  document.getElementById("btn-login").disabled=false;
+}
+function doLogin(){
+  let who=document.getElementById("l-who").value, pass=document.getElementById("l-pass").value, err=document.getElementById("lerr");
+  err.style.display="none";
+  let ok=false;
+  if(_role==="admin"&&pass===ADMPASS) ok=true;
+  if(_role==="marketing"&&MKT[who]===pass) ok=true;
+  if(_role==="sales"&&SALE[who]===pass) ok=true;
+  if(!ok){err.style.display="block";document.getElementById("l-pass").value="";return;}
+  saveSes(_role,who==="admin"?"ผู้บริหาร":who);
+  enterDash();
+}
+function logout(){
+  clearSes(); _salesData=null;
+  document.getElementById("s-dash").classList.remove("on");
+  document.getElementById("s-login").classList.add("on");
+  document.querySelectorAll(".role-card").forEach(c=>c.classList.remove("sel"));
+  document.getElementById("lfields").classList.add("hidden");
+  document.getElementById("l-pass").value="";
+  document.getElementById("btn-login").disabled=true;
+  document.getElementById("lerr").style.display="none";
+  _role=null;
+}
+function enterDash(){
+  const{role,name}=SES;
+  document.getElementById("tb-av").textContent=name.charAt(0);
+  document.getElementById("tb-nm").textContent=name;
+  document.getElementById("tb-rl").textContent=role==="admin"?"ผู้บริหาร":role==="marketing"?"การตลาด":"ฝ่ายขาย";
+  document.getElementById("s-login").classList.remove("on");
+  document.getElementById("s-dash").classList.add("on");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+  let bnav=document.getElementById("bnav");
+  if(role==="sales"){
+    document.getElementById("pg-sales").classList.add("on");
+    bnav.style.display="flex"; loadSalesData();
+  } else if(role==="marketing"){
+    document.getElementById("pg-mkt").classList.add("on");
+    bnav.style.display="none";
+    let ps=document.getElementById("f-pj"); ps.innerHTML='<option value="">-เลือก-</option>';
+    ["1.เวียสเต้ พระราม 2","2.เวอร์โซ่ แสมดำ-บางขุนเทียน","3.เวอร์โซ่ วัลเลย์ พระราม 2"].forEach(p=>ps.add(new Option(p,p)));
+  } else {
+    document.getElementById("pg-admin").classList.add("on");
+    bnav.style.display="none"; loadAdminData();
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function fmtP(el){let n=el.value.replace(/\D/g,""),c={3:"-",6:"-"},f="";for(let i=0;i<n.length;i++)f+=(c[i]||"")+n[i];el.value=f.substring(0,12);}
+function wKey(iso){if(!iso)return"9999";let d=new Date(iso);if(isNaN(d.getTime()))return"9999";let dy=d.getDay(),diff=d.getDate()-dy+(dy===0?-6:1);let m=new Date(d);m.setDate(diff);return m.toISOString().split("T")[0];}
+function wLabel(iso){let k=wKey(iso);if(k==="9999")return"ไม่ระบุวัน";let m=new Date(k),s=new Date(k);s.setDate(m.getDate()+6);return"จ."+m.toLocaleDateString("th-TH",{day:"numeric",month:"short"})+" – อา."+s.toLocaleDateString("th-TH",{day:"numeric",month:"short"});}
+function dueInfo(task){
+  if(!task.nextDate)return{cls:"tnew",pill:'<span class="pill pb">🆕 ใหม่</span>',odId:0,odLbl:"🆕 ลูกค้าใหม่"};
+  let nd=new Date(task.nextDate);nd.setHours(0,0,0,0);let td=new Date();td.setHours(0,0,0,0);
+  let diff=Math.round((nd-td)/86400000);
+  if(diff>0) return{cls:"tok",pill:`<span class="pill pm">⏳ อีก ${diff} วัน</span>`,odId:99,odLbl:"ยังไม่ถึงกำหนด"};
+  if(diff===0) return{cls:"ttoday",pill:'<span class="pill pa">📍 วันนี้</span>',odId:0,odLbl:"📍 ต้องตามวันนี้"};
+  let od=Math.abs(diff),id,lbl;
+  if(od===1){id=1;lbl="⚠️ เลย 1 วัน";}
+  else if(od<=3){id=2;lbl="⚠️ เลย 2-3 วัน";}
+  else if(od<=7){id=4;lbl="⚠️ เลย 4-7 วัน";}
+  else if(od<=14){id=8;lbl="⚠️ เลย 1-2 สัปดาห์";}
+  else if(od<=30){id=15;lbl="⚠️ เลย 2-4 สัปดาห์";}
+  else{id=31;lbl="⚠️ เลยนาน > 1 เดือน";}
+  return{cls:"tover",pill:`<span class="pill pr">${lbl}</span>`,odId:id,odLbl:lbl};
+}
+function os(sid,oid){let s=document.getElementById(sid),o=document.getElementById(oid);o.classList.toggle("hidden",s.value!=="อื่นๆ");}
+function mkEmpty(icon,h,p){return`<div class="empty"><div class="ei">${icon}</div><h3>${h}</h3><p>${p}</p></div>`;}
+function mkLoading(){return'<div class="loading"><div class="spin"></div>กำลังโหลดข้อมูล...</div>';}
+
+// ── SALES ─────────────────────────────────────────────────────
+let _sd=null, _sv="Lead";
+async function loadSalesData(){
+  document.getElementById("list-today").innerHTML=mkLoading();
+  try{
+    let d=await api("getSalesData",{salesName:SES.name}); _sd=d;
+    d.allTasks.forEach(t=>{let di=dueInfo(t);Object.assign(t,di);t._wk=wKey(t.nextDate);t._wl=wLabel(t.nextDate);});
+    d.todayTasks.forEach(t=>{let di=dueInfo(t);Object.assign(t,di);});
+    let lds=d.allTasks.filter(t=>t.type==="Lead"), wis=d.allTasks.filter(t=>t.type==="WalkIn");
+    document.getElementById("sn-ur").textContent=d.todayTasks.length;
+    document.getElementById("sn-ld").textContent=lds.length;
+    document.getElementById("sn-wk").textContent=wis.length;
+    let nb=document.getElementById("nbadge"); nb.textContent=d.todayTasks.length; nb.classList.toggle("hidden",d.todayTasks.length===0);
+    let uh=document.getElementById("urg-hd");
+    if(d.todayTasks.length){document.getElementById("uc").textContent=d.todayTasks.length;uh.classList.remove("hidden");}else uh.classList.add("hidden");
+    // week chips
+    let wm={};d.allTasks.forEach(t=>{if(t._wk)wm[t._wk]=t._wl;});
+    let ks=Object.keys(wm).sort((a,b)=>a==="9999"?1:b==="9999"?-1:b.localeCompare(a));
+    let cr=document.getElementById("wk-chips");
+    cr.innerHTML='<button class="fc on" onclick="wchip(this,\'all\')">ทั้งหมด</button>';
+    ks.forEach(k=>{let b=document.createElement("button");b.className="fc";b.textContent=wm[k];b.onclick=function(){wchip(this,k);};cr.appendChild(b);});
+    buildUrgency(d.todayTasks); renderToday(d.todayTasks);
+  }catch(e){document.getElementById("list-today").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+function buildUrgency(tasks){
+  if(!tasks.length){document.getElementById("urg-wrap").classList.add("hidden");return;}
+  let grp={},ord=[];
+  tasks.forEach(t=>{if(!grp[t.odId]){grp[t.odId]=t.odLbl;ord.push(t.odId);}});
+  ord.sort((a,b)=>a-b);
+  let sel=document.getElementById("urg-sel");
+  sel.innerHTML=`<option value="all">⚡ แสดงทั้งหมด (${tasks.length} รายการ)</option>`;
+  ord.forEach(id=>sel.add(new Option(grp[id]+" ("+tasks.filter(t=>t.odId===id).length+" ราย)",id)));
+  document.getElementById("urg-wrap").classList.remove("hidden");
+}
+function applyUrgency(){let v=document.getElementById("urg-sel").value;let t=_sd.todayTasks;if(v!=="all")t=t.filter(x=>x.odId.toString()===v);renderToday(t,false);}
+function renderToday(tasks,_=true){
+  let box=document.getElementById("list-today"); box.innerHTML="";
+  if(!tasks.length){box.innerHTML=mkEmpty("🎉","ไม่มีงานค้างวันนี้","ทุกอย่างเรียบร้อยแล้วครับ!");return;}
+  [...tasks].sort((a,b)=>(a.odId||0)-(b.odId||0)).forEach(t=>box.appendChild(mkTI(t)));
+}
+function stab(t){
+  ["st-today","st-lead","st-wilist","st-newwi"].forEach(id=>document.getElementById(id)?.classList.remove("on"));
+  ["bn-today","bn-lead","bn-wilist","bn-newwi"].forEach(id=>document.getElementById(id)?.classList.remove("on"));
+  ["sc-today","sc-list","sc-newwi"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));
+  closeFu();
+  if(t==="today"){document.getElementById("st-today").classList.add("on");document.getElementById("bn-today").classList.add("on");document.getElementById("sc-today").classList.remove("hidden");}
+  else if(t==="lead"||t==="wilist"){
+    _sv=t==="lead"?"Lead":"WalkIn";
+    document.getElementById("st-"+t).classList.add("on");document.getElementById("bn-"+t).classList.add("on");
+    document.getElementById("sc-list").classList.remove("hidden");
+    document.querySelectorAll("#wk-chips .fc").forEach((c,i)=>c.classList.toggle("on",i===0));
+    applyWeek("all");
+  } else {
+    document.getElementById("st-newwi").classList.add("on");document.getElementById("bn-newwi").classList.add("on");
+    document.getElementById("sc-newwi").classList.remove("hidden");
+  }
+}
+function wchip(btn,k){document.querySelectorAll("#wk-chips .fc").forEach(c=>c.classList.remove("on"));btn.classList.add("on");applyWeek(k);}
+function applyWeek(k){
+  let tasks=(_sd?.allTasks||[]).filter(t=>t.type===_sv);
+  if(k!=="all")tasks=tasks.filter(t=>t._wk===k);
+  tasks.sort((a,b)=>(a.nextDate?new Date(a.nextDate):new Date("9999")).getTime()-(b.nextDate?new Date(b.nextDate):new Date("9999")).getTime());
+  let box=document.getElementById("list-filtered"); box.innerHTML="";
+  if(!tasks.length){box.innerHTML=mkEmpty("🍃","ไม่มีข้อมูล","ลองเลือกสัปดาห์อื่นครับ");return;}
+  tasks.forEach(t=>box.appendChild(mkTI(t)));
+}
+function mkTI(task){
+  let di=dueInfo(task);
+  let tp=task.type==="WalkIn"?'<span class="badge ba">🚶 Walk-in</span>':'<span class="badge bb">👤 Lead</span>';
+  let b=document.createElement("button"); b.className="ti "+di.cls;
+  b.innerHTML=`<div class="ti-top"><div class="ti-nm">${task.name}</div><div class="ti-pills">${di.pill}${tp}</div></div><div class="ti-meta"><span>📞 ${task.phone||"—"}</span><span>🏗️ ${task.project}</span><span>📤 ${task.source||"—"}</span></div>`;
+  b.onclick=()=>openFu(task); return b;
+}
+
+// ── FOLLOW-UP ─────────────────────────────────────────────────
+let _ft=null;
+function openFu(task){
+  if(["Completed","ย้ายไป Walk-in แล้ว"].includes(task.status)){toast("Follow-up จบแล้วครับ");return;}
+  if(task.status==="รออนุมัติลบ"){toast("รอผู้บริหารอนุมัติครับ");return;}
+  _ft=task;
+  document.getElementById("fu-nm").textContent=task.name;
+  document.getElementById("fu-mt").innerHTML=`<span>📞 ${task.phone||"—"}</span><span>🏗️ ${task.project}</span><span>📤 ${task.source||"—"}</span><span class="badge bm">${task.status}</span>`;
+  let db=document.getElementById("fu-det");
+  if(task.details?.trim()){let lbl=task.type==="WalkIn"?"🏠 ข้อมูล Walk-in":"📋 จากฝ่ายการตลาด";db.innerHTML=`<div class="ib iamb"><div class="ibt">${lbl}</div>${task.details.replace(/\n/g,"<br>")}</div>`;}else db.innerHTML="";
+  let hb=document.getElementById("fu-hist");
+  if(task.history?.length){let html='<div class="sec-ttl" style="margin-bottom:6px">ประวัติ</div><div class="hist-list">';task.history.forEach((h,i)=>{let ds=h.time?new Date(h.time).toLocaleString("th-TH",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";html+=`<div class="hi"><div class="hd"></div><div><div class="ht">ครั้งที่ ${i+1} · ${ds}</div><div class="hn">${h.note}</div></div></div>`;});html+="</div>";hb.innerHTML=html;}else hb.innerHTML="";
+  document.getElementById("fu-note").value="";
+  document.getElementById("chk-appt").checked=false;
+  document.getElementById("appt-box").classList.add("hidden");
+  document.getElementById("fu-appt").value="";
+  document.getElementById("appt-row").classList.toggle("hidden",task.type!=="Lead");
+  document.getElementById("btn-2wi").classList.toggle("hidden",task.type!=="Lead");
+  document.getElementById("fuo").classList.add("on");
+}
+function closeFu(){document.getElementById("fuo").classList.remove("on");_ft=null;}
+function closeFuO(e){if(e.target===document.getElementById("fuo"))closeFu();}
+function togAppt(){let on=document.getElementById("chk-appt").checked;document.getElementById("appt-box").classList.toggle("hidden",!on);}
+async function submitFU(){
+  if(!_ft)return; let note=document.getElementById("fu-note").value.trim();
+  if(!note){toast("กรอก Note ก่อนครับ","err");return;}
+  let appt=document.getElementById("chk-appt").checked?document.getElementById("fu-appt").value:"";
+  let btn=document.getElementById("btn-fu"); btn.disabled=true; btn.textContent="กำลังบันทึก...";
+  try{let res=await api("updateFollowUp",{taskId:_ft.id,note,type:_ft.type,apptDate:appt});toast(res.message,res.success?"ok":"err");if(res.success){closeFu();loadSalesData();}}catch(e){toast("Error: "+e.message,"err");}
+  btn.disabled=false; btn.textContent="✅ บันทึก Follow-up";
+}
+function move2WI(){
+  if(!_ft||!confirm("ย้ายลูกค้าไปฟอร์ม Walk-in?"))return;
+  document.getElementById("wi-nm").value=_ft.name||"";
+  document.getElementById("wi-ph").value=_ft.phone||"";
+  let ps=document.getElementById("wi-pj"); for(let i=0;i<ps.options.length;i++)if(ps.options[i].value===_ft.project){ps.selectedIndex=i;break;}
+  wiHouse(); let ss=document.getElementById("wi-src"); for(let i=0;i<ss.options.length;i++)if(ss.options[i].value===_ft.source){ss.selectedIndex=i;break;}
+  document.getElementById("wi-oid").value=_ft.id; closeFu(); stab("newwi"); toast("กรอกข้อมูล Walk-in ให้ครบแล้วกดบันทึกครับ");
+}
+async function reqDel(){
+  if(!_ft||!confirm("ส่งขออนุมัติลบ?"))return;
+  try{let res=await api("changeLeadStatus",{taskId:_ft.id,type:_ft.type,newStatus:"รออนุมัติลบ"});toast(res.message,res.success?"ok":"err");if(res.success){closeFu();loadSalesData();}}catch(e){toast("Error: "+e.message,"err");}
+}
+
+// ── WALK-IN FORM ──────────────────────────────────────────────
+function wiHouse(){
+  let pj=document.getElementById("wi-pj").value;
+  let hs=document.getElementById("wi-hs"); hs.innerHTML='<option value="">-เลือก-</option>';
+  let opts=pj==="1.เวียสเต้ พระราม 2"?["Modern","Italy"]:pj==="2.เวอร์โซ่ แสมดำ-บางขุนเทียน"?["เดี่ยว","แฝด"]:pj==="3.เวอร์โซ่ วัลเลย์ พระราม 2"?["Lily","Freesia","Camellia","Magnolia"]:[];
+  opts.forEach(o=>hs.add(new Option(o,o)));
+  let rs=document.getElementById("wi-rd"); rs.innerHTML='<option value="">-เลือก-</option>';
+  let rds=pj==="1.เวียสเต้ พระราม 2"?["ถ.พระราม 2 (ขาเข้า) - พันท้ายฯ","ถ.พระราม 2 (ขาออก) - พันท้ายฯ","ซ.พันท้ายฯ - โครงการ","ซ.เส้นวิเศษสุข - ตลาดพรชัย","ถ.โคกขาม - โครงการ","ซ.ตรงข้าม รร.อัสสัมชัญสมุทรสาคร - โครงการ","ซ.แสมดำ - เส้นวิเศษสุข โครงการ","ซ.ลัดศาลพันท้าย - โครงการ","ไม่ทราบ"]:["ถ.พระราม 2 (ขาเข้า) - แสมดำ","ถ.พระราม 2 (ขาออก) - แสมดำ","ซ.พันท้ายฯ","ซ.แสมดำ","ถ.โคกขาม - โครงการ","ซ.แสมดำ 17","พระราม2 ซ.100","ไม่ทราบ"];
+  rds.forEach(r=>rs.add(new Option(r,r)));
+}
+async function submitWI(){
+  let n=SES.name;
+  let hd=document.getElementById("wi-hd").value; if(hd==="อื่นๆ")hd=document.getElementById("wi-hd-o").value;
+  let wd=document.getElementById("wi-wd").value; if(wd==="อื่นๆ")wd=document.getElementById("wi-wd-o").value;
+  let ot=document.getElementById("wi-ot").value; if(ot==="อื่นๆ")ot=document.getElementById("wi-ot-o").value;
+  let br=document.getElementById("wi-br").value; if(br==="อื่นๆ")br=document.getElementById("wi-br-o").value;
+  let btn=document.getElementById("btn-wi"); btn.disabled=true; btn.textContent="กำลังบันทึก...";
+  try{
+    let res=await api("saveWalkIn",{saleName:n,originalLeadId:document.getElementById("wi-oid").value,visitTime:document.getElementById("wi-tm").value,custName:document.getElementById("wi-nm").value,age:document.getElementById("wi-age").value,phone:document.getElementById("wi-ph").value,source:document.getElementById("wi-src").value,project:document.getElementById("wi-pj").value,vCount:document.getElementById("wi-vc").value,rCount:document.getElementById("wi-rc").value,car:document.getElementById("wi-car").value,homeDist:hd,workDist:wd,road:document.getElementById("wi-rd").value,occ:document.getElementById("wi-oc").value,occType:ot,company:document.getElementById("wi-co").value,pInc:document.getElementById("wi-pi").value,fInc:document.getElementById("wi-fi").value,budget:document.getElementById("wi-bg").value,house:document.getElementById("wi-hs").value,grade:document.getElementById("wi-gr").value,noBook:document.getElementById("wi-nb").value,buyR:br,decisionTime:document.getElementById("wi-dt").value,contactBack:document.getElementById("wi-cb").value,details:document.getElementById("wi-det").value});
+    toast(res.message,res.success?"ok":"err");
+    if(res.success){document.getElementById("sc-newwi").querySelectorAll("input,select,textarea").forEach(el=>{if(el.id!=="wi-tm")el.value="";});["wi-hd-o","wi-wd-o","wi-ot-o","wi-br-o"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("wi-oid").value="";loadSalesData();stab("today");}
+  }catch(e){toast("Error: "+e.message,"err");}
+  btn.disabled=false; btn.textContent="💾 บันทึก Walk-in";
+}
+
+// ── MARKETING ─────────────────────────────────────────────────
+function mtab(t){
+  ["add","list"].forEach(x=>{document.getElementById("mc-"+x).classList.toggle("hidden",x!==t);document.getElementById("mt-"+x).classList.toggle("on",x===t);});
+  if(t==="list")loadMktData();
+}
+function tvly(){let v=document.getElementById("f-pj").value==="3.เวอร์โซ่ วัลเลย์ พระราม 2";document.getElementById("vly-fields").classList.toggle("hidden",!v);}
+async function submitLead(){
+  let nm=document.getElementById("f-nm").value.trim(),src=document.getElementById("f-src").value,pj=document.getElementById("f-pj").value,ph=document.getElementById("f-ph").value.trim(),ln=document.getElementById("f-ln").value.trim(),em=document.getElementById("f-em").value.trim(),sl=document.getElementById("f-sl").value;
+  if(!nm||!src||!pj||!sl){toast("กรอกข้อมูลให้ครบครับ","err");return;}
+  if(!ph&&!ln&&!em){toast("กรอกช่องติดต่ออย่างน้อย 1 ช่อง","err");return;}
+  let btn=document.getElementById("btn-lead"); btn.disabled=true; btn.textContent="กำลังบันทึก...";
+  try{let res=await api("saveNewLead",{name:nm,source:src,project:pj,phone:ph,line:ln,email:em,salesName:sl,leadBudget:document.getElementById("f-bg").value,leadHouse:document.getElementById("f-ht").value,leadRemark:document.getElementById("f-rm").value});toast(res.message,res.success?"ok":"err");if(res.success){["f-nm","f-ph","f-ln","f-em","f-rm"].forEach(id=>document.getElementById(id).value="");["f-src","f-pj","f-sl","f-bg","f-ht"].forEach(id=>document.getElementById(id).value="");document.getElementById("vly-fields").classList.add("hidden");}}catch(e){toast("Error: "+e.message,"err");}
+  btn.disabled=false; btn.textContent="💾 บันทึก Lead";
+}
+let _md=[];
+async function loadMktData(){
+  let box=document.getElementById("mkt-list"); box.innerHTML=mkLoading();
+  try{
+    let data=await api("getMarketingData",{mktName:SES.name});
+    if(data[0]?.error){box.innerHTML=`<div class="ebox">❌ ${data[0].message}</div>`;return;}
+    _md=(data||[]).sort((a,b)=>new Date(b.dateAdded)-new Date(a.dateAdded));
+    _md.forEach(t=>{t._wk=wKey(t.dateAdded);t._wl=wLabel(t.dateAdded);});
+    let pjs=[...new Set(_md.map(t=>t.project))].filter(Boolean);
+    let ps=document.getElementById("flt-pj"); ps.innerHTML='<option value="all">ทุกโครงการ</option>'; pjs.forEach(p=>ps.add(new Option(p,p)));
+    let wks=[...new Set(_md.map(t=>t._wl))].filter(w=>w!=="ไม่ระบุวัน");
+    let ws=document.getElementById("flt-wk"); ws.innerHTML='<option value="all">ทุกสัปดาห์</option>'; wks.forEach(w=>ws.add(new Option(w,w)));
+    applyMF();
+  }catch(e){box.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+function applyMF(){let sp=document.getElementById("flt-pj").value,sw=document.getElementById("flt-wk").value;renderMkt(_md.filter(t=>(sp==="all"||t.project===sp)&&(sw==="all"||t._wl===sw)));}
+function renderMkt(data){
+  let box=document.getElementById("mkt-list"); box.innerHTML="";
+  if(!data.length){box.innerHTML=mkEmpty("🍃","ไม่พบข้อมูล","ลองเปลี่ยนตัวกรองครับ");return;}
+  data.forEach(t=>{
+    let di=dueInfo(t); let hist="";
+    if(t.history?.length) t.history.forEach((h,i)=>{let ds=h.time?new Date(h.time).toLocaleString("th-TH",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"-";hist+=`<div class="hi"><div class="hd"></div><div><div class="ht">ครั้งที่ ${i+1} · ${ds}</div><div class="hn">${h.note}</div></div></div>`;});
+    else hist='<div style="color:var(--ink3);font-size:12px;padding:5px 0">- ยังไม่มีประวัติ -</div>';
+    let det=""; if(t.details?.trim())det=`<div class="ib iamb" style="margin-top:9px"><div class="ibt">${t.type==="WalkIn"?"🏠 Walk-in":"📋 จากการตลาด"}</div>${t.details.replace(/\n/g,"<br>")}</div>`;
+    let cd=""; if(t.nextDate){let d=new Date(t.nextDate);if(!isNaN(d.getTime()))cd=d.toISOString().split("T")[0];}
+    let card=document.createElement("div"); card.className="mi";
+    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px"><div style="font-size:14px;font-weight:700">${t.name} ${t.type==="WalkIn"?'<span class="badge ba">Walk-in</span>':'<span class="badge bb">Lead</span>'}</div><div>${di.pill}</div></div><div style="font-size:11px;color:var(--ink3);margin-bottom:4px">📅 ${t._wl} · 👤 ${t.sales} · 🏗️ ${t.project}</div>${det}<div class="hist-list" style="margin-top:9px">${hist}</div><div class="der"><span style="font-size:11px;color:var(--ink3);white-space:nowrap;font-weight:600">เลื่อนวันติดตาม:</span><input type="date" id="md-${t.id}" value="${cd}"><button class="btn btp btn-sm" onclick="saveMD('${t.id}','${t.type}',this)">บันทึก</button></div>`;
+    box.appendChild(card);
+  });
+}
+async function saveMD(id,type,btn){
+  let d=document.getElementById("md-"+id).value; if(!d){toast("เลือกวันที่ก่อนครับ","err");return;}
+  btn.disabled=true; btn.textContent="...";
+  try{let res=await api("updateNextFollowDate",{taskId:id,type,newDateStr:d});toast(res.message,res.success?"ok":"err");if(res.success)loadMktData();}catch(e){toast("Error: "+e.message,"err");}
+  btn.disabled=false; btn.textContent="บันทึก";
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────
+function atab(t){["del","rep"].forEach(x=>{document.getElementById("ac-"+x).classList.toggle("hidden",x!==t);document.getElementById("at-"+x).classList.toggle("on",x===t);});}
+async function loadAdminData(){
+  document.getElementById("ac-del").innerHTML=mkLoading();
+  try{
+    let d=await api("getAdminData"); if(d.error){document.getElementById("ac-del").innerHTML=`<div class="ebox">❌ ${d.message}</div>`;return;}
+    document.getElementById("badge-del").textContent=d.pendingDeletes.length;
+    let db=document.getElementById("ac-del");
+    if(!d.pendingDeletes.length){db.innerHTML=mkEmpty("✅","ไม่มีรายการรออนุมัติ","");}
+    else{db.innerHTML="";d.pendingDeletes.forEach(p=>{let el=document.createElement("div");el.className="di";el.innerHTML=`<div><div class="din">${p.name} <span class="badge bm">${p.project}</span></div><div class="dis">เซลล์: ${p.sales} · ${p.type}</div></div><button class="btn btd btn-sm" onclick="confDel('${p.id}','${p.type}')">ลบถาวร</button>`;db.appendChild(el);});}
+    document.getElementById("rep-dt").textContent=d.report.dateRange;
+    let ph=""; for(let k in d.report.projects)ph+=`<div class="rr"><span>${k}</span><span class="rn">${d.report.projects[k]}</span></div>`;
+    document.getElementById("rep-pj").innerHTML=`<div class="sec-ttl" style="color:var(--blue)">📊 รายโครงการ</div>`+(ph||'<div style="color:var(--ink3);font-size:12px;padding:6px 0">ยังไม่มีข้อมูล</div>');
+    let sh=""; for(let k in d.report.sales)sh+=`<div class="rr"><span>${k}</span><span class="rn">${d.report.sales[k]}</span></div>`;
+    document.getElementById("rep-sl").innerHTML=`<div class="sec-ttl" style="color:var(--green)">📈 รายเซลล์</div>`+(sh||'<div style="color:var(--ink3);font-size:12px;padding:6px 0">ยังไม่มีข้อมูล</div>');
+  }catch(e){document.getElementById("ac-del").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+async function confDel(id,type){
+  if(!confirm("ยืนยันการลบถาวร?"))return;
+  try{let res=await api("changeLeadStatus",{taskId:id,type,newStatus:"ลบแล้ว"});toast(res.message,res.success?"ok":"err");if(res.success)loadAdminData();}catch(e){toast("Error: "+e.message,"err");}
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+(function(){
+  let ts=document.getElementById("wi-tm");
+  for(let h=8;h<=20;h++)["00","30"].forEach(m=>{let v=h.toString().padStart(2,"0")+":"+m;ts.add(new Option(v,v));});
+  loadSes();
+  if(SES?.role&&SES?.name) enterDash();
+})();
+</script>
+</body>
+</html>
